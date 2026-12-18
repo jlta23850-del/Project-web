@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statistika Smart Kalkulator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+header {
+    background: linear-gradient(135deg, #123b70, #2563eb);
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+.container {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px #0000000d;
+}
+
+h2 {
+    color: #1d4ed8;
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    height: 110px;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 16px;
+    resize: vertical;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 15px;
+    margin-right: 8px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.reset {
+    background: #64748b;
+}
+
+.results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.result-box {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.result-box p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.result-box h3 {
+    color: #1d4ed8;
+    font-size: 23px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+th {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.error {
+    color: #dc2626;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 22px;
+    }
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📊 Statistika Smart Kalkulator</h1>
+    <p>Aplikasi Pengolah Data Statistik Secara Cepat dan Akurat</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Input Data Statistik</h2>
+        <p>Masukkan angka dan pisahkan menggunakan koma atau spasi.</p>
+        <br>
+        <textarea id="data" placeholder="Contoh: 10, 20, 30, 40, 50"></textarea>
+        <br>
+        <button onclick="hitung()">Hitung Statistik</button>
+        <button class="reset" onclick="resetData()">Reset</button>
+        <p class="error" id="error"></p>
+    </div>
+
+    <div class="card">
+        <h2>Hasil Perhitungan</h2>
+        <div class="results" id="results">
+            <p>Masukkan data untuk melihat hasil statistik.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Tabel Data Terurut</h2>
+        <div id="tabel"></div>
+    </div>
+
+    <div class="card">
+        <h2>Distribusi Frekuensi</h2>
+        <div id="frekuensi"></div>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 Statistika Smart Kalkulator</p>
+    <p>Dibuat untuk Pembelajaran Statistika</p>
+</footer>
+
+<script>
+function format(n) {
+    return Number(n.toFixed(4)).toString();
+}
+
+function hitung() {
+    const input = document.getElementById("data").value.trim();
+    const error = document.getElementById("error");
+
+    error.textContent = "";
+
+    if (!input) {
+        error.textContent = "Silakan masukkan data terlebih dahulu!";
+        return;
+    }
+
+    const tokens = input.split(/[\s,;]+/).filter(Boolean);
+
+    const data = tokens.map(Number);
+
+    if (data.some(n => !Number.isFinite(n))) {
+        error.textContent = "Data harus berupa angka yang valid!";
+        return;
+    }
+
+    if (data.length === 0) {
+        error.textContent = "Data tidak boleh kosong!";
+        return;
+    }
+
+    const sorted = [...data].sort((a,b) => a-b);
+    const n = sorted.length;
+
+    const jumlah = data.reduce((a,b) => a+b, 0);
+    const mean = jumlah / n;
+
+    const median = n % 2 === 0
+        ? (sorted[n/2-1] + sorted[n/2]) / 2
+        : sorted[Math.floor(n/2)];
+
+    const frek = {};
+    data.forEach(x => {
+        frek[x] = (frek[x] || 0) + 1;
+    });
+
+    const maxFreq = Math.max(...Object.values(frek));
+    const modus = maxFreq === 1
+        ? "Tidak ada"
+        : Object.keys(frek)
+            .filter(x => frek[x] === maxFreq)
+            .join(", ");
+
+    const variansi = data.reduce(
+        (sum,x) => sum + Math.pow(x-mean,2), 0
+    ) / n;
+
+    const standarDeviasi = Math.sqrt(variansi);
+
+    const minimum = sorted[0];
+    const maksimum = sorted[n-1];
+    const range = maksimum-minimum;
+
+    function kuartil(arr, q) {
+        const mid = Math.floor(arr.length/2);
+        const bagian = q === 1
+            ? arr.slice(0, mid)
+            : arr.slice(Math.ceil(arr.length/2));
+
+        if (bagian.length === 0) return arr[0];
+
+        const m = bagian.length;
+        return m % 2 === 0
+            ? (bagian[m/2-1] + bagian[m/2])/2
+            : bagian[Math.floor(m/2)];
+    }
+
+    const q1 = kuartil(sorted, 1);
+    const q3 = kuartil(sorted, 3);
+
+    const hasil = [
+        ["Jumlah Data", n],
+        ["Total Nilai", format(jumlah)],
+        ["Mean (Rata-rata)", format(mean)],
+        ["Median", format(median)],
+        ["Modus", modus],
+        ["Variansi Populasi", format(variansi)],
+        ["Standar Deviasi", format(standarDeviasi)],
+        ["Nilai Minimum", format(minimum)],
+        ["Nilai Maksimum", format(maksimum)],
+        ["Jangkauan", format(range)],
+        ["Kuartil 1 (Q1)", format(q1)],
+        ["Kuartil 3 (Q3)", format(q3)]
+    ];
+
+    document.getElementById("results").innerHTML =
+        hasil.map(item => `
+            <div class="result-box">
+                <p>${item[0]}</p>
+                <h3>${item[1]}</h3>
+            </div>
+        `).join("");
+
+    document.getElementById("tabel").innerHTML = `
+        <table>
+            <tr>
+                <th>No</th>
+                <th>Data</th>
+            </tr>
+            ${sorted.map((x,i) => `
+                <tr>
+                    <td>${i+1}</td>
+                    <td>${x}</td>
+                </tr>
+            `).join("")}
+        </table>
+    `;
+
+    document.getElementById("frekuensi").innerHTML = `
+        <table>
+            <tr>
+                <th>Nilai</th>
+                <th>Frekuensi</th>
+            </tr>
+            ${Object.entries(frek)
+                .sort((a,b) => Number(a[0])-Number(b[0]))
+                .map(([nilai,jumlah]) => `
+                    <tr>
+                        <td>${nilai}</td>
+                        <td>${jumlah}</td>
+                    </tr>
+                `).join("")}
+        </table>
+    `;
+}
+
+function resetData() {
+    document.getElementById("data").value = "";
+    document.getElementById("results").innerHTML =
+        "<p>Masukkan data untuk melihat hasil statistik.</p>";
+    document.getElementById("tabel").innerHTML = "";
+    document.getElementById("frekuensi").innerHTML = "";
+    document.getElementById("error").textContent = "";
+}
+</script>
+
+</body>
+</html>
